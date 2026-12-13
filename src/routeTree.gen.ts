@@ -10,33 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CarbonRouteImport } from './routes/carbon'
+import { Route as CopilotRouteImport } from './routes/copilot'
+import { Route as HeatRouteImport } from './routes/heat'
+import { Route as NepalRouteImport } from './routes/nepal'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CarbonRoute = CarbonRouteImport.update({
+  id: '/carbon',
+  path: '/carbon',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CopilotRoute = CopilotRouteImport.update({
+  id: '/copilot',
+  path: '/copilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HeatRoute = HeatRouteImport.update({
+  id: '/heat',
+  path: '/heat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NepalRoute = NepalRouteImport.update({
+  id: '/nepal',
+  path: '/nepal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/carbon': typeof CarbonRoute
+  '/copilot': typeof CopilotRoute
+  '/heat': typeof HeatRoute
+  '/nepal': typeof NepalRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/carbon': typeof CarbonRoute
+  '/copilot': typeof CopilotRoute
+  '/heat': typeof HeatRoute
+  '/nepal': typeof NepalRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/carbon': typeof CarbonRoute
+  '/copilot': typeof CopilotRoute
+  '/heat': typeof HeatRoute
+  '/nepal': typeof NepalRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/carbon' | '/copilot' | '/heat' | '/nepal'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/carbon' | '/copilot' | '/heat' | '/nepal'
+  id: '__root__' | '/' | '/carbon' | '/copilot' | '/heat' | '/nepal'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CarbonRoute: typeof CarbonRoute
+  CopilotRoute: typeof CopilotRoute
+  HeatRoute: typeof HeatRoute
+  NepalRoute: typeof NepalRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +88,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/carbon': {
+      id: '/carbon'
+      path: '/carbon'
+      fullPath: '/carbon'
+      preLoaderRoute: typeof CarbonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/copilot': {
+      id: '/copilot'
+      path: '/copilot'
+      fullPath: '/copilot'
+      preLoaderRoute: typeof CopilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/heat': {
+      id: '/heat'
+      path: '/heat'
+      fullPath: '/heat'
+      preLoaderRoute: typeof HeatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nepal': {
+      id: '/nepal'
+      path: '/nepal'
+      fullPath: '/nepal'
+      preLoaderRoute: typeof NepalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CarbonRoute: CarbonRoute,
+  CopilotRoute: CopilotRoute,
+  HeatRoute: HeatRoute,
+  NepalRoute: NepalRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

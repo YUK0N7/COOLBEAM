@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Calculations live in pure, UI-free modules under `src/lib/studio/` (`engine.ts`, `carbon-engine.ts`, `scenario.ts`); components and exports only call them. Why: one source of truth for every page, preset and export.
+- Scenario state is held by `ScenarioProvider` in `__root.tsx`; pages read it with `useScenario()`. Why: edits must persist across navigation.
+- Shared visuals (Panel, KpiCard, ScenarioTag, Pill, Disclaimer) come from `src/components/studio/primitives.tsx`; `Panel` and `KpiCard` render the demo disclaimer themselves. Why: card consistency and the mandatory disclaimer.
+- AI guidance runs only in `src/lib/advice.server.ts` via `@lovable.dev/ai-gateway` streaming with no timeout; the client shows rule-based guidance first and swaps in the AI result. Why: gateway calls must run to completion and guidance must work offline.
+- Live Nepal data (`src/lib/nepal-live.ts`, Open-Meteo, no key) stays separate from the demo district model and never feeds its calculations.
