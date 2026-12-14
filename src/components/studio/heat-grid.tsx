@@ -1,4 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { nepalLiveQuery } from "@/lib/nepal-live";
 import { RISK_LABEL, type RiskBand } from "@/lib/studio/engine";
 import { formatHei } from "@/lib/studio/format";
 import { Pill } from "./primitives";
@@ -32,6 +34,9 @@ export function HeatLegend() {
 
 export function HeatGrid() {
   const { results, state, setActive } = useScenario();
+  // Reference only: live readings are shown beside the demo model and never feed its calculations.
+  const { data: live } = useQuery(nepalLiveQuery);
+  const liveByName = new Map((live?.places ?? []).map((place) => [place.name, place]));
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -41,12 +46,18 @@ export function HeatGrid() {
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {results.map((r) => {
           const selected = r.cell.id === state.activeId;
+          const reading = liveByName.get(r.cell.name);
+          const liveText = reading
+            ? [reading.temp === null ? null : `${reading.temp.toFixed(1)} °C`, reading.aqi === null ? null : `AQI ${reading.aqi.toFixed(0)}`]
+                .filter((part) => part !== null)
+                .join(" · ")
+            : "";
           return (
             <button
               key={r.cell.id}
               type="button"
               aria-pressed={selected}
-              aria-label={`${r.cell.id} ${r.cell.name}, proposed HEI ${formatHei(r.heat.proposed)}, ${RISK_LABEL[r.heat.proposedBand]}`}
+              aria-label={`${r.cell.id} ${r.cell.name}, proposed HEI ${formatHei(r.heat.proposed)}, ${RISK_LABEL[r.heat.proposedBand]}${liveText ? `, live now ${liveText}` : ""}`}
               onClick={() => setActive(r.cell.id)}
               className={cn(
                 "flex min-h-32 min-w-0 cursor-pointer flex-col rounded-lg border p-3 text-left transition-shadow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:p-4",
@@ -65,10 +76,22 @@ export function HeatGrid() {
               <Pill band={r.heat.proposedBand} className="mt-2 hidden self-start sm:inline-flex">
                 {SHORT[r.heat.proposedBand]}
               </Pill>
+              {liveText ? (
+                <span className="tabular mt-2 flex items-center gap-1.5 border-t border-foreground/10 pt-2 text-[0.6875rem] font-medium leading-tight text-muted-foreground">
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-risk-low" />
+                  <span className="min-w-0">Live {liveText}</span>
+                </span>
+              ) : null}
             </button>
           );
         })}
       </div>
+      {live?.ok ? (
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Live temperature and US AQI are Open-Meteo estimates for each place, shown for reference only. They are not used in the Heat
+          Exposure Index.
+        </p>
+      ) : null}
     </div>
   );
 }
