@@ -56,7 +56,7 @@ function LiveNote({ className }: { className?: string }) {
 function PlaceCard({ place }: { place: PlaceReading }) {
   const band = place.aqi === null ? null : aqiBand(place.aqi);
   const stats = [
-    ["Avg today", show(place.tempAvg, 1), "°C"],
+    ["Average", show(place.tempAvg, 1), "°C"],
     ["High", show(place.tempMax, 1), "°C"],
     ["Low", show(place.tempMin, 1), "°C"],
     ["PM2.5", show(place.pm25, 1), "µg/m³"],
@@ -76,7 +76,7 @@ function PlaceCard({ place }: { place: PlaceReading }) {
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="min-w-0">
-          <p className="eyebrow text-[0.625rem] text-muted-foreground">Temperature now</p>
+          <p className="eyebrow text-[0.625rem] text-muted-foreground">Temp now</p>
           <p className="tabular mt-1.5 font-display text-[2.25rem] font-medium leading-none text-foreground">
             {show(place.temp, 1)}
             <span className="ml-1 font-sans text-sm font-normal text-muted-foreground">°C</span>
