@@ -11,11 +11,21 @@ export const NEPAL_PLACES = [
   { name: "Birgunj", region: "Madhesh", lat: 27.0104, lon: 84.8821 },
   { name: "Butwal", region: "Lumbini", lat: 27.7006, lon: 83.4484 },
   { name: "Nepalgunj", region: "Lumbini", lat: 28.05, lon: 81.6167 },
+  { name: "Dharan", region: "Koshi", lat: 26.8125, lon: 87.2833 },
+  { name: "Janakpur", region: "Madhesh", lat: 26.7288, lon: 85.9263 },
+  { name: "Birendranagar", region: "Karnali", lat: 28.6019, lon: 81.6339 },
+  { name: "Dhangadhi", region: "Sudurpashchim", lat: 28.6833, lon: 80.6 },
 ] as const;
 
 export interface PlaceReading {
   name: string;
   region: string;
+  /** Air temperature now, °C. */
+  temp: number | null;
+  /** Today's mean, high and low air temperature, °C. */
+  tempAvg: number | null;
+  tempMax: number | null;
+  tempMin: number | null;
   aqi: number | null;
   pm25: number | null;
   pm10: number | null;
@@ -35,8 +45,14 @@ const num = z.number().nullable().optional();
 const airSchema = z.array(
   z.object({ current: z.object({ time: z.string(), us_aqi: num, pm2_5: num, pm10: num, uv_index: num }) }),
 );
+const dayValues = z.array(z.number().nullable()).optional();
 const weatherSchema = z.array(
-  z.object({ current: z.object({ relative_humidity_2m: num, wind_speed_10m: num, precipitation: num }) }),
+  z.object({
+    current: z.object({ temperature_2m: num, relative_humidity_2m: num, wind_speed_10m: num, precipitation: num }),
+    daily: z
+      .object({ temperature_2m_mean: dayValues, temperature_2m_max: dayValues, temperature_2m_min: dayValues })
+      .optional(),
+  }),
 );
 
 async function fetchNepalLive(): Promise<NepalLive> {
@@ -46,7 +62,7 @@ async function fetchNepalLive(): Promise<NepalLive> {
   try {
     const [airRes, weatherRes] = await Promise.all([
       fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=us_aqi,pm2_5,pm10,uv_index&${tz}`),
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=relative_humidity_2m,wind_speed_10m,precipitation&${tz}`),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation&daily=temperature_2m_mean,temperature_2m_max,temperature_2m_min&forecast_days=1&${tz}`),
     ]);
     if (!airRes.ok || !weatherRes.ok) return { ok: false, places: [] };
     const air = airSchema.parse(await airRes.json());
@@ -54,9 +70,14 @@ async function fetchNepalLive(): Promise<NepalLive> {
     const places = NEPAL_PLACES.map((place, index) => {
       const a = air[index]?.current;
       const w = weather[index]?.current;
+      const d = weather[index]?.daily;
       return {
         name: place.name,
         region: place.region,
+        temp: w?.temperature_2m ?? null,
+        tempAvg: d?.temperature_2m_mean?.[0] ?? null,
+        tempMax: d?.temperature_2m_max?.[0] ?? null,
+        tempMin: d?.temperature_2m_min?.[0] ?? null,
         aqi: a?.us_aqi ?? null,
         pm25: a?.pm2_5 ?? null,
         pm10: a?.pm10 ?? null,
